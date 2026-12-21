@@ -117,7 +117,8 @@ export default function App() {
 
   const regionCounts = useMemo(() => countBy(places, 'region', regionNames), [])
   const catCounts = useMemo(() => countBy(places, 'cat', CATEGORIES), [])
-  const selected = places.find((p) => p.contentid === selectedId)
+  // 필터로 목록에서 빠진 곳은 상세에 남기지 않고, 목록의 첫 곳을 대신 보여 줍니다.
+  const selected = filtered.find((p) => p.contentid === selectedId) ?? filtered[0]
 
   return (
     <>
@@ -184,7 +185,7 @@ export default function App() {
                 return (
                   <article
                     key={p.contentid}
-                    className={p.contentid === selectedId ? 'card sel' : 'card'}
+                    className={p.contentid === selected?.contentid ? 'card sel' : 'card'}
                   >
                     <button
                       type="button"
