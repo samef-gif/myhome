@@ -40,7 +40,7 @@ export default function PostView({ id, onBack }) {
 
   const report = (type, targetId) =>
     run(async () => {
-      if (!window.confirm('이 글을 신고할까요?')) return
+      if (!window.confirm(type === 'comment' ? '이 댓글을 신고할까요?' : '이 글을 신고할까요?')) return
       const result = await api('/reports', { json: { target_type: type, target_id: targetId } })
       setMessage(result.already ? '이미 신고했어요.' : '신고했어요.')
       await load()
