@@ -337,6 +337,18 @@
 .row .push {
   margin-left: auto;
 }
+.guide + .guide {
+  margin-top: 16px;
+}
+.guide h2,
+.guide h3,
+.guide p,
+.guide ul {
+  margin: 0;
+}
+.guide ul {
+  padding-left: 20px;
+}
 .form {
   display: flex;
   flex-direction: column;

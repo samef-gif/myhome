@@ -67,6 +67,7 @@ export default function PostForm({ post, places, contentid = '', onDone, onCance
         {post ? '글 비밀번호' : '비밀번호 (4자 이상, 수정·삭제에 필요)'}
         <input name="password" type="password" required minLength={post ? 1 : 4} maxLength={72} />
       </label>
+      {!post && <p className="meta">이름·연락처 같은 개인정보는 쓰지 마세요. 규칙은 위쪽 &lsquo;이용 안내&rsquo;에 있어요.</p>}
       {error && <p className="error">{error}</p>}
       <div className="row">
         <button type="submit" className="primary" disabled={busy}>

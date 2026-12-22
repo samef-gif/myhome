@@ -3,6 +3,7 @@ import { api } from './api.js'
 import { normalize, toItems } from './lib/tour.js'
 import Board from './pages/Board.jsx'
 import Explore from './pages/Explore.jsx'
+import Guide from './pages/Guide.jsx'
 import './App.css'
 
 const FAV_KEY = 'weekend-favs-tour'
@@ -81,6 +82,9 @@ export default function App() {
             <button type="button" aria-current={page === 'board'} onClick={() => openBoard({})}>
               게시판
             </button>
+            <button type="button" aria-current={page === 'guide'} onClick={() => setPage('guide')}>
+              이용 안내
+            </button>
           </nav>
           <div className="search">
             {page === 'explore' && (
@@ -114,6 +118,7 @@ export default function App() {
         />
       </div>
       {page === 'board' && <Board places={data.places} view={boardView} setView={setBoardView} />}
+      {page === 'guide' && <Guide />}
     </>
   )
 }
