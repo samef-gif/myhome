@@ -291,3 +291,154 @@
   font-size: 13px;
   color: #4f5d55;
 }
+
+/* 화면 탭 */
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tabs button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f1e6dd;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.tabs button[aria-current='true'] {
+  background: #fff;
+  color: #5b3a29;
+  font-weight: 700;
+}
+
+/* 게시판 */
+.board {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row .push {
+  margin-left: auto;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 500;
+}
+.board input,
+.board select,
+.board textarea {
+  border: 1px solid #c5d0c8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  max-width: 100%;
+}
+.board textarea {
+  resize: vertical;
+}
+.board .primary {
+  align-self: flex-start;
+}
+.ghost,
+.danger {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #c5d0c8;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e2a24;
+  font-size: 15px;
+}
+.danger {
+  border-color: #d63a55;
+  color: #b02a44;
+}
+.more {
+  display: block;
+  margin: 20px auto 0;
+}
+.link {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #1f5f46;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: underline;
+}
+.meta .link {
+  margin-left: 10px;
+}
+.error {
+  color: #b02a44;
+}
+.posts,
+.comments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.posts li,
+.comments li {
+  border-top: 1px solid #e4eae5;
+  padding: 10px 0;
+}
+.posts button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font-size: 16px;
+  color: inherit;
+}
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.photo {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.like {
+  padding: 0 20px;
+  height: 40px;
+}
+.placeposts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid #e4eae5;
+  padding-top: 12px;
+}
+.detail {
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+}
