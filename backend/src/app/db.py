@@ -3,7 +3,7 @@
 import httpx
 from fastapi import HTTPException
 
-from . import config
+from . import config, outbound
 
 BUCKET = "post-images"
 
@@ -19,7 +19,7 @@ class Supabase:
         # 예전 형식의 service_role 키(JWT)는 Authorization 헤더도 필요하다.
         if key.startswith("eyJ"):
             headers["Authorization"] = f"Bearer {key}"
-        self.http = httpx.Client(headers=headers, timeout=20)
+        self.http = outbound.client(headers=headers)
 
     def _send(self, method: str, path: str, **kwargs) -> httpx.Response:
         try:

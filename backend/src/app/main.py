@@ -1,4 +1,4 @@
-"""FastAPI 시작점. 실행: uvicorn app.main:app --app-dir backend --port 8000"""
+"""FastAPI 시작점. 실행: uvicorn app.main:app --app-dir backend/src --port 8000"""
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError

@@ -1,0 +1,6 @@
+{
+  "name": "myhome-api",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"]
+}

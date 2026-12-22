@@ -1,6 +1,6 @@
 """관광 데이터를 받아 Supabase의 places 테이블에 넣는다.
 
-실행: backend 폴더에서  python -m app.sync
+실행: backend/src 폴더에서  python -m app.sync
 """
 
 import sys

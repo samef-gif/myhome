@@ -28,3 +28,9 @@ backend/.venv/
 backend/.env
 __pycache__/
 backend/cache/
+# Cloudflare Workers
+.wrangler/
+.dev.vars*
+backend/python_modules/
+backend/.venv-workers/
+backend/.venv-wk/

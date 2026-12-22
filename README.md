@@ -15,7 +15,7 @@ python -m venv backend\.venv
 ```
 
 ```powershell
-backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-local.txt
 ```
 
 ```powershell
@@ -27,13 +27,13 @@ npm --prefix frontend install
 3. 관광 데이터를 DB에 넣는다.
 
 ```powershell
-cd backend; .venv\Scripts\python.exe -m app.sync
+cd backend\src; ..\.venv\Scripts\python.exe -m app.sync
 ```
 
 ## 실행 (터미널 두 개)
 
 ```powershell
-backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --port 8000
+backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend/src --port 8000
 ```
 
 ```powershell

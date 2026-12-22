@@ -3,6 +3,8 @@
 import httpx
 from fastapi import HTTPException
 
+from . import outbound
+
 TOUR_URL = "https://apis.data.go.kr/B551011/KorService2"
 # 법정동 시·도 코드 (ldongCode2로 확인): 서울, 부산, 강원, 제주
 REGIONS = ["11", "26", "51", "50"]
@@ -14,7 +16,8 @@ def call_tour(key: str, operation: str, **extra) -> tuple[list, int]:
     params = {"serviceKey": key, "MobileOS": "WEB", "MobileApp": "myhome", "_type": "json", **extra}
     # 예외 메시지에는 인증키가 든 주소가 들어 있으므로 그대로 내보내지 않는다.
     try:
-        res = httpx.get(f"{TOUR_URL}/{operation}", params=params, timeout=15)
+        with outbound.client() as http:
+            res = http.get(f"{TOUR_URL}/{operation}", params=params)
     except httpx.HTTPError as e:
         raise HTTPException(502, f"관광공사 API에 연결하지 못했습니다 ({type(e).__name__})") from None
     data = None

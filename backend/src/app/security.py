@@ -20,7 +20,11 @@ def hash_password(password: str) -> str:
 
 def ip_hash(request: Request) -> str:
     # 원본 IP는 저장하지 않는다. X-Forwarded-For는 꾸며 낼 수 있어 믿지 않는다.
-    ip = request.client.host if request.client else ""
+    # Workers에서는 Cloudflare가 직접 채우는 CF-Connecting-IP를 쓴다(꾸며 낼 수 없다).
+    if config.ON_WORKERS:
+        ip = request.headers.get("cf-connecting-ip", "")
+    else:
+        ip = request.client.host if request.client else ""
     return hmac.new(config.ip_hash_secret().encode(), ip.encode(), hashlib.sha256).hexdigest()
 
 
