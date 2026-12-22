@@ -1,5 +1,6 @@
 // 한국관광공사 TourAPI 코드표와 화면용 변환 함수입니다.
-export const AREA = { 1: '서울', 6: '부산', 32: '강원', 39: '제주' }
+// 법정동 시·도 코드
+export const AREA = { 11: '서울', 26: '부산', 51: '강원', 50: '제주' }
 
 export const TYPE = { 12: '관광지', 14: '문화시설', 15: '축제공연행사', 39: '음식점' }
 
@@ -24,10 +25,16 @@ export function toItems(data) {
   return Array.isArray(item) ? item : [item]
 }
 
+// API 설명에 섞인 HTML 태그를 걷어 냅니다.
+export function cleanText(text) {
+  return (text ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').trim()
+}
+
 export function normalize(item) {
   return {
     ...item,
-    region: AREA[item.areacode] ?? '기타',
+    region: AREA[item.lDongRegnCd] ?? '기타',
+    overview: cleanText(item.overview),
     cat: TYPE[item.contenttypeid] ?? '기타',
   }
 }

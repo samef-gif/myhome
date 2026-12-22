@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>관광정보 API 미리보기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 'IBM Plex Sans KR', 'Malgun Gothic', sans-serif; color: #1d2b25; background: #f4f6f3; }
+  header { background: #1f5c43; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; opacity: .85; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 28px 60px; }
+  section { background: #fff; border: 1px solid #dde4de; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { margin: 0 0 10px; font-size: 17px; }
+  h3 { margin: 16px 0 6px; font-size: 14px; }
+  code, pre, .mono { font-family: Consolas, monospace; }
+  pre { background: #14241d; color: #d8eee2; padding: 12px; border-radius: 8px; overflow: auto; max-height: 420px; white-space: pre-wrap; word-break: break-all; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #e6ebe7; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .explorer { display: grid; grid-template-columns: 270px 1fr; gap: 20px; }
+  #ops button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+  #ops button small { display: block; color: #6b7a72; }
+  #ops button[aria-pressed="true"] { background: #e2f0e8; font-weight: 700; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid #c5d0c8; border-radius: 6px; font: inherit; }
+  .run { background: #1f5c43; color: #fff; border: 0; border-radius: 6px; padding: 9px 18px; font: inherit; cursor: pointer; margin-right: 8px; }
+  .req { color: #c0392b; font-weight: 700; }
+  .old { color: #98a39d; }
+  .warn { background: #fff6dc; border: 1px solid #f0d98c; border-radius: 8px; padding: 10px 14px; }
+  #status { font-weight: 700; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>한국관광공사 국문 관광정보 서비스_GW · API 미리보기</h1>
+  <p>공공데이터포털 명세(데이터 번호 15101578, 2026-12-22 확인) 기준 · 개발용 페이지(배포 빌드에 포함되지 않음)</p>
+</header>
+<main>
+  <section>
+    <h2>1. 쓰는 순서</h2>
+    <ol>
+      <li><a href="https://www.data.go.kr/data/15101578/openapi.do" target="_blank" rel="noreferrer">데이터 페이지</a>에서 <b>활용신청</b> (개발계정은 자동승인, 하루 1,000건)</li>
+      <li>마이페이지의 해당 API에서 <b>일반 인증키</b> 복사</li>
+      <li>아래 <b>2. 호출해 보기</b>에 키를 넣고 요청</li>
+      <li>코드는 <code>코드 조회 → 목록 조회 → contentid로 상세 조회</code> 순서로 부릅니다</li>
+    </ol>
+    <table>
+      <tr><th>기본 주소</th><td class="mono">https://apis.data.go.kr/B551011/KorService2</td></tr>
+      <tr><th>방식</th><td>GET, 쿼리 파라미터. 기본 응답은 XML이며 <code>_type=json</code>을 붙이면 JSON</td></tr>
+      <tr><th>공통 필수</th><td><code>serviceKey</code>, <code>MobileOS</code>(WEB 등), <code>MobileApp</code>(서비스 이름)</td></tr>
+      <tr><th>공통 선택</th><td><code>numOfRows</code>(한 페이지 건수), <code>pageNo</code>, <code>_type</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>2. 호출해 보기</h2>
+    <div class="explorer">
+      <nav id="ops" aria-label="API 목록"></nav>
+      <div>
+        <h3 id="opTitle"></h3>
+        <label><b>인증키</b> (이 화면의 메모리에만 두고 저장하지 않습니다)
+          <input id="key" type="password" autocomplete="off" placeholder="공공데이터포털에서 복사한 키" />
+        </label>
+        <table><thead><tr><th style="width:170px">파라미터</th><th style="width:220px">값</th><th>설명</th></tr></thead><tbody id="params"></tbody></table>
+        <h3>요청 주소 (키는 가려서 표시)</h3>
+        <pre id="url"></pre>
+        <button class="run" id="run" type="button">요청 보내기</button>
+        <p id="status" role="status"></p>
+        <div id="grid" style="overflow:auto;max-height:520px" hidden></div>
+        <pre id="result" hidden></pre>
+        <h3>주요 응답 항목</h3>
+        <p class="mono" id="fields"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 응답 구조</h2>
+    <p>아래는 구조를 보여 주는 <b>예시</b>입니다(실제 응답이 아님).</p>
+<pre>{
+  "response": {
+    "header": { "resultCode": "0000", "resultMsg": "OK" },
+    "body": {
+      "items": { "item": [ { "contentid": "900001", "contenttypeid": "12", "title": "경복궁", "addr1": "서울특별시 종로구 사직로 161",
+                             "mapx": "126.9769930", "mapy": "37.5796212", "firstimage": "", "tel": "" } ] },
+      "numOfRows": 10, "pageNo": 1, "totalCount": 1
+    }
+  }
+}</pre>
+    <p>목록은 <code>response.body.items.item</code>에 있습니다. <code>src/tour.js</code>의 <code>toItems()</code>가 이 구조를 이미 처리합니다.</p>
+    <p>오류는 구조가 다를 수 있습니다. 예를 들어 등록되지 않은 키는 HTTP 403과 <code>OpenAPI_ServiceResponse.cmmMsgHeader</code>(코드 30)로 옵니다. XML이나 일반 글자로 올 수도 있으니, 먼저 글자로 받은 뒤 JSON으로 바꾸세요.</p>
+    <h3>명세에 적힌 오류 코드</h3>
+    <p>00 정상 · 02 DB 오류 · 03 데이터 없음 · 05 서비스 연결 실패 · 10 잘못된 파라미터 · 11 필수 파라미터 없음 · 21 일시적으로 사용할 수 없는 키 · 33 서명되지 않은 호출</p>
+  </section>
+
+  <section>
+    <h2>4. 지금 앱에 연결할 때 바꿀 점</h2>
+    <div class="warn"><b><code>areaCode</code>(응답의 <code>areacode</code>)는 삭제 예정인 미사용 항목입니다.</b> 지금 앱의 지역 필터는 <code>areacode</code>를 쓰므로 <code>lDongRegnCd</code>(법정동 시·도 코드)로 바꿔야 합니다. 코드 값은 <code>ldongCode2</code>를 호출해 확인하세요. <code>cat1~3</code>도 <code>lclsSystm1~3</code>으로 대체됩니다.</div>
+    <table>
+      <tr><th>앱에서 쓰는 값</th><th>가져오는 곳</th></tr>
+      <tr><td>목록(제목·주소·전화·좌표·이미지)</td><td><code>areaBasedList2</code></td></tr>
+      <tr><td>설명 <code>overview</code></td><td>목록에는 없음. <code>detailCommon2</code>를 contentid마다 호출</td></tr>
+      <tr><td>검색</td><td><code>searchKeyword2</code></td></tr>
+      <tr><td>축제 기간</td><td><code>searchFestival2</code>의 <code>eventstartdate</code>, <code>eventenddate</code></td></tr>
+    </table>
+    <p><b>배포 주의:</b> 브라우저 코드에 넣은 키는 방문자가 볼 수 있습니다. Cloudflare Pages에 올릴 때는 Pages Functions 같은 중계 서버에 키를 두는 방식을 권합니다. 이용 시 이미지의 저작권 유형(<code>cpyrhtDivCd</code>: Type1 출처표시, Type3 변경금지)도 확인하세요.</p>
+  </section>
+</main>
+<script>
+const BASE = 'https://apis.data.go.kr/B551011/KorService2';
+const DESC = {
+  numOfRows: '한 페이지 건수', pageNo: '페이지 번호',
+  arrange: '정렬: A 제목, C 수정일, D 생성일 / O·Q·R은 대표이미지 있는 것만 (위치기반은 E·S 거리순 추가)',
+  contentTypeId: '12 관광지, 14 문화시설, 15 축제, 25 여행코스, 28 레포츠, 32 숙박, 38 쇼핑, 39 음식점',
+  contentId: '콘텐츠 ID (목록 응답의 contentid)', keyword: '검색어 (자동으로 인코딩됩니다)',
+  eventStartDate: '행사 시작일 YYYYMMDD', eventEndDate: '행사 종료일 YYYYMMDD', modifiedtime: '수정일 YYYYMMDD',
+  mapX: '경도 (WGS84)', mapY: '위도 (WGS84)', radius: '반경(m), 최대 20000',
+  lDongRegnCd: '법정동 시·도 코드 (ldongCode2 참고)', lDongSignguCd: '법정동 시·군·구 코드 (lDongRegnCd 필요)',
+  lclsSystm1: '분류체계 1단계', lclsSystm2: '분류체계 2단계 (1단계 필요)', lclsSystm3: '분류체계 3단계 (1·2단계 필요)',
+  lDongListYn: 'N 코드 조회, Y 전체 목록', lclsSystmListYn: 'N 코드 조회, Y 전체 목록',
+  imageYN: 'Y 콘텐츠 이미지, N 음식점 메뉴 이미지', showflag: '1 표출, 0 비표출', oldContentid: '이전 콘텐츠 ID',
+  isAccessibleTourism: '열린관광지: 1 선정, 0 미선정',
+  areaCode: '삭제 예정 항목', sigunguCode: '삭제 예정 항목', cat1: '삭제 예정 항목', cat2: '삭제 예정 항목', cat3: '삭제 예정 항목',
+};
+const OLD = ['areaCode', 'sigunguCode', 'cat1', 'cat2', 'cat3'];
+const AREA_P = 'lDongRegnCd,lDongSignguCd,lclsSystm1,lclsSystm2,lclsSystm3';
+const LIST_F = 'contentid, contenttypeid, title, addr1, addr2, zipcode, tel, mapx, mapy, firstimage, firstimage2, cpyrhtDivCd, lDongRegnCd, lDongSignguCd, lclsSystm1~3, createdtime, modifiedtime';
+const IMG_F = 'contentid, originimgurl, smallimageurl, imgname, serialnum, cpyrhtDivCd';
+// [이름, 한글명, 파라미터(* 필수), 응답 항목]
+const OPS = [
+  ['ldongCode2', '법정동코드 조회', 'lDongRegnCd,lDongListYn', 'code, name, rnum (전체 목록이면 lDongRegnCd, lDongRegnNm, lDongSignguCd, lDongSignguNm)'],
+  ['lclsSystmCode2', '분류체계 코드 조회', 'lclsSystm1,lclsSystm2,lclsSystm3,lclsSystmListYn', 'code, name, rnum (전체 목록이면 lclsSystm1~3Cd, lclsSystm1~3Nm)'],
+  ['areaBasedList2', '지역기반 관광정보', 'contentTypeId,arrange,modifiedtime,' + AREA_P, LIST_F],
+  ['searchKeyword2', '키워드 검색', 'keyword*,arrange,' + AREA_P, LIST_F],
+  ['locationBasedList2', '위치기반 관광정보', 'mapX*,mapY*,radius*,contentTypeId,arrange,modifiedtime,' + AREA_P, LIST_F + ', dist'],
+  ['searchFestival2', '행사정보', 'eventStartDate*,eventEndDate,arrange,modifiedtime,' + AREA_P, LIST_F + ', eventstartdate, eventenddate, progresstype, festivaltype'],
+  ['searchStay2', '숙박정보', 'lDongRegnCd*,lDongSignguCd,lclsSystm1,lclsSystm2,lclsSystm3,arrange,modifiedtime', LIST_F],
+  ['detailCommon2', '공통정보(상세)', 'contentId*', 'overview, homepage, telname, ' + LIST_F],
+  ['detailIntro2', '소개정보', 'contentId*,contentTypeId*', '타입마다 다름: usetime, restdate, parking, chkbabycarriage, expagerange, kidsfacility, eventplace, checkintime 등'],
+  ['detailInfo2', '반복정보', 'contentId*,contentTypeId*', 'infoname, infotext, serialnum (숙박은 객실 항목 room…)'],
+  ['detailImage2', '이미지정보', 'contentId*,imageYN', IMG_F],
+  ['areaBasedSyncList2', '동기화 목록', 'showflag,contentTypeId,arrange,modifiedtime,oldContentid,' + AREA_P, LIST_F + ', showflag, oldContentid'],
+  ['detailPetTour2', '반려동물 동반', 'contentId', 'acmpyTypeCd, acmpyPsblCpam, acmpyNeedMtr, etcAcmpyInfo, relaAcdntRiskMtr 등'],
+  ['barrierFreeList2', '무장애 목록', 'contentTypeId,arrange,modifiedtime,isAccessibleTourism,' + AREA_P, 'contentid, title, addr1, mapx, mapy, firstimage, isAccessibleTourism 등'],
+  ['barrierFreeDetail2', '무장애 상세', 'contentId*', 'stroller, lactationRoom, babySpareChair, parking, elevator, restroom, wheelchair 등'],
+  ['barrierFreeImage2', '무장애 이미지', 'contentId*', IMG_F],
+  ['areaCode2', '지역코드 (구 방식)', 'areaCode', 'code, name, rnum'],
+  ['categoryCode2', '서비스분류코드 (구 방식)', 'contentTypeId,cat1,cat2,cat3', 'code, name, rnum'],
+];
+const DEFAULTS = { numOfRows: '10', pageNo: '1', mapX: '126.9769930', mapY: '37.5796212', radius: '2000', eventStartDate: '20261201', keyword: '박물관' };
+
+const $ = (id) => document.getElementById(id);
+const values = {};
+let current;
+
+function buildUrl(mask) {
+  const q = new URLSearchParams();
+  let key = $('key').value.trim();
+  // Encoding 키(%가 있는 키)를 넣어도 두 번 인코딩되지 않게 먼저 풉니다.
+  if (key.includes('%')) { try { key = decodeURIComponent(key); } catch {} }
+  q.set('serviceKey', mask ? '인증키' : key);
+  q.set('MobileOS', 'WEB');
+  q.set('MobileApp', 'myhome');
+  q.set('_type', 'json');
+  for (const { name } of current.params) if (values[name]) q.set(name, values[name]);
+  const url = `${BASE}/${current.name}?${q}`;
+  return mask ? decodeURIComponent(url.replace(/\+/g, ' ')) : url;
+}
+
+function select([name, label, spec, fields]) {
+  const params = ['numOfRows', 'pageNo', ...spec.split(',')].map((p) => ({ name: p.replace('*', ''), required: p.endsWith('*') }));
+  current = { name, params };
+  for (const b of $('ops').children) b.setAttribute('aria-pressed', b.dataset.op === name);
+  $('opTitle').textContent = `GET /${name} — ${label}`;
+  $('fields').textContent = fields;
+  $('params').replaceChildren(...params.map((p) => {
+    const tr = document.createElement('tr');
+    if (OLD.includes(p.name)) tr.className = 'old';
+    const th = tr.insertCell();
+    th.textContent = p.name;
+    if (p.required) th.insertAdjacentHTML('beforeend', ' <span class="req">*필수</span>');
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', p.name);
+    values[p.name] ??= DEFAULTS[p.name] ?? '';
+    input.value = values[p.name];
+    input.oninput = () => { values[p.name] = input.value.trim(); $('url').textContent = buildUrl(true); };
+    tr.insertCell().append(input);
+    tr.insertCell().textContent = DESC[p.name] ?? '';
+    return tr;
+  }));
+  $('url').textContent = buildUrl(true);
+  $('status').textContent = '';
+  $('grid').hidden = true;
+  $('result').hidden = true;
+}
+
+// 응답의 항목을 표로 그립니다. 1건이면 객체, 0건이면 빈 문자열로 올 수 있습니다.
+function drawTable(json) {
+  const item = json?.response?.body?.items?.item;
+  const rows = item ? [].concat(item) : [];
+  $('grid').hidden = !rows.length;
+  if (!rows.length) return;
+  const cols = [...new Set(rows.flatMap(Object.keys))];
+  // 자주 보는 항목을 앞에 둡니다.
+  const first = ['firstimage2', 'title', 'name', 'code', 'addr1', 'tel', 'contentid', 'contenttypeid', 'lDongRegnCd', 'mapx', 'mapy'];
+  const rank = (c) => (first.includes(c) ? first.indexOf(c) : first.length);
+  cols.sort((a, b) => rank(a) - rank(b));
+  const table = document.createElement('table');
+  const head = table.createTHead().insertRow();
+  for (const c of cols) head.append(Object.assign(document.createElement('th'), { textContent: c }));
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const c of cols) {
+      const td = tr.insertCell();
+      const value = String(row[c] ?? '');
+      td.style.whiteSpace = 'nowrap';
+      if (c === 'firstimage2' && /^https?:/.test(value)) {
+        td.append(Object.assign(document.createElement('img'), { src: value, alt: '', width: 80 }));
+      } else {
+        td.textContent = value.length > 60 ? value.slice(0, 60) + '…' : value;
+        td.title = value;
+      }
+    }
+  }
+  $('grid').replaceChildren(table);
+}
+
+async function run() {
+  $('grid').hidden = true;
+  const missing = current.params.filter((p) => p.required && !values[p.name]).map((p) => p.name);
+  if (!$('key').value.trim()) missing.unshift('인증키');
+  $('result').hidden = true;
+  if (missing.length) { $('status').textContent = `먼저 입력하세요: ${missing.join(', ')}`; return; }
+  $('status').textContent = '요청 중…';
+  const op = current.name;
+  try {
+    const res = await fetch(buildUrl(false), { signal: AbortSignal.timeout(15000) });
+    const text = await res.text();
+    if (op !== current.name) return;
+    let body = text, note = '';
+    try {
+      const json = JSON.parse(text);
+      body = JSON.stringify(json, null, 2);
+      drawTable(json);
+      const code = json.response?.header?.resultCode ?? json.resultCode;
+      const total = json.response?.body?.totalCount;
+      // 인증키 오류 등은 다른 구조(cmmMsgHeader)로 옵니다.
+      const err = json.OpenAPI_ServiceResponse?.cmmMsgHeader;
+      note = err
+        ? ` · ${err.returnAuthMsg} (${err.errMsg}, 코드 ${err.returnReasonCode})`
+        : ` · resultCode ${code ?? '없음'}` + (total === undefined ? '' : ` · 총 ${total}건`);
+    } catch {
+      note = ' · JSON이 아닌 응답(오류일 수 있음)';
+    }
+    $('status').textContent = `HTTP ${res.status}${note}`;
+    $('result').textContent = body || '(빈 응답)';
+    $('result').hidden = false;
+  } catch (e) {
+    $('status').textContent = `요청 실패: ${e.message} (네트워크 오류이거나 브라우저의 CORS 차단일 수 있습니다)`;
+  }
+}
+
+for (const op of OPS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.op = op[0];
+  b.innerHTML = `${op[1]}<small class="mono">/${op[0]}</small>`;
+  b.onclick = () => select(op);
+  $('ops').append(b);
+}
+$('key').oninput = () => { $('url').textContent = buildUrl(true); };
+$('run').onclick = run;
+select(OPS[2]);
+</script>
+</body>
+</html>

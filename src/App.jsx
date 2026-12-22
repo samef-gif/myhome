@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import tourData from './data/mockTours.json'
-import { CATEGORIES, PALETTE, normalize, toItems } from './tour.js'
+import { AREA, CATEGORIES, PALETTE, cleanText, normalize, toItems } from './tour.js'
 import './App.css'
 
 const FAV_KEY = 'weekend-favs-tour'
-const places = toItems(tourData).map(normalize)
-const regionNames = ['전체', ...new Set(places.map((p) => p.region))]
+const regionNames = ['전체', ...Object.values(AREA)]
 
 function loadFavs() {
   try {
@@ -81,6 +79,50 @@ function countBy(items, key, names) {
 }
 
 export default function App() {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let ignore = false
+    fetch('/api/places')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
+      .then((json) => {
+        if (!ignore) setData({ source: json.source, places: toItems(json).map(normalize) })
+      })
+      .catch(() => {
+        if (!ignore) setError(true)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [attempt])
+
+  if (data) return <Explorer places={data.places} source={data.source} />
+
+  return (
+    <div className="empty" role="status">
+      <p className="t">{error ? '관광지를 불러오지 못했어요' : '관광지를 불러오는 중이에요'}</p>
+      {error && (
+        <>
+          <p className="s">백엔드 서버가 켜져 있는지 확인해 주세요.</p>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setError(false)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            다시 시도
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+
+function Explorer({ places, source }) {
   const [region, setRegion] = useState('전체')
   const [cat, setCat] = useState('전체')
   const [query, setQuery] = useState('')
@@ -88,6 +130,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(places[0]?.contentid)
   const [favs, setFavs] = useState(loadFavs)
   const [broken, setBroken] = useState({})
+  const [overviews, setOverviews] = useState({})
 
   useEffect(() => {
     localStorage.setItem(FAV_KEY, JSON.stringify(favs))
@@ -113,12 +156,25 @@ export default function App() {
         (!kw || (p.title + p.overview + p.addr1 + p.region + p.cat).includes(kw)) &&
         (!favOnly || favs.includes(p.contentid)),
     )
-  }, [region, cat, query, favOnly, favs])
+  }, [places, region, cat, query, favOnly, favs])
 
-  const regionCounts = useMemo(() => countBy(places, 'region', regionNames), [])
-  const catCounts = useMemo(() => countBy(places, 'cat', CATEGORIES), [])
+  const regionCounts = useMemo(() => countBy(places, 'region', regionNames), [places])
+  const catCounts = useMemo(() => countBy(places, 'cat', CATEGORIES), [places])
   // 필터로 목록에서 빠진 곳은 상세에 남기지 않고, 목록의 첫 곳을 대신 보여 줍니다.
   const selected = filtered.find((p) => p.contentid === selectedId) ?? filtered[0]
+  // 지금 목록에 있는 찜만 셉니다.
+  const favCount = places.filter((p) => favs.includes(p.contentid)).length
+
+  // 설명은 목록에 없어서 상세를 열 때 받아 옵니다.
+  const selectedKey = selected?.contentid
+  const needsOverview = selected && !selected.overview && overviews[selectedKey] === undefined
+  useEffect(() => {
+    if (!needsOverview) return
+    fetch(`/api/places/${encodeURIComponent(selectedKey)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
+      .then((json) => setOverviews((prev) => ({ ...prev, [selectedKey]: cleanText(json.overview) })))
+      .catch(() => setOverviews((prev) => ({ ...prev, [selectedKey]: '' })))
+  }, [selectedKey, needsOverview])
 
   return (
     <>
@@ -139,7 +195,7 @@ export default function App() {
             />
           </div>
           <p className="bar-note">
-            찜한 곳 <strong>{favs.length}</strong>
+            찜한 곳 <strong>{favCount}</strong>
           </p>
         </div>
       </header>
@@ -160,7 +216,7 @@ export default function App() {
             aria-pressed={favOnly}
             onClick={() => setFavOnly((v) => !v)}
           >
-            찜한 곳만 보기 ({favs.length})
+            찜한 곳만 보기 ({favCount})
           </button>
         </nav>
 
@@ -199,7 +255,7 @@ export default function App() {
                           {p.region} · {p.cat}
                         </p>
                         <h3>{p.title}</h3>
-                        <p className="sum">{p.overview}</p>
+                        <p className="sum">{p.overview || p.addr1}</p>
                       </div>
                     </button>
                     <button
@@ -234,7 +290,11 @@ export default function App() {
                   </p>
                   <h2>{selected.title}</h2>
                 </div>
-                <p>{selected.overview}</p>
+                <p>
+                  {selected.overview ||
+                    (overviews[selectedKey] ?? '설명을 불러오는 중이에요') ||
+                    '설명 정보 없음'}
+                </p>
                 <dl>
                   <dt>주소</dt>
                   <dd>{selected.addr1}</dd>
@@ -252,7 +312,9 @@ export default function App() {
                   {favs.includes(selected.contentid) ? '찜 해제' : '찜하기'}
                 </button>
                 <p className="note">
-                  가상 데이터입니다. 한국관광공사 공공데이터를 연결하면 실제 정보로 바뀝니다.
+                  {source === 'tourapi'
+                    ? '출처: 한국관광공사 관광정보 서비스'
+                    : '가상 데이터입니다. 백엔드에 인증키를 넣으면 실제 정보로 바뀝니다.'}
                 </p>
               </div>
             </div>
