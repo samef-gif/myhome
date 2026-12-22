@@ -49,3 +49,15 @@ npm --prefix frontend run dev
 ```powershell
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
+
+## 배포 (Cloudflare)
+
+- 화면: Pages 프로젝트 `kr-tour` (GitHub에 push하면 자동 빌드). 설정은 루트의 `wrangler.jsonc`, `/api` 중계는 `functions/`.
+- 백엔드: Python Worker `myhome-api`. 코드를 바꾸면 직접 올린다.
+
+```powershell
+cd backend; $env:UV_PROJECT_ENVIRONMENT='.venv-wk'; uv run pywrangler deploy
+```
+
+- 인증키를 바꿨으면 `uv run pywrangler deploy --secrets-file .env`로 다시 올린다.
+- Worker를 로컬에서 시험: `uv run pywrangler dev --port 8787`
